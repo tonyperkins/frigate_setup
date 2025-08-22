@@ -1,0 +1,24 @@
+version: "3.8"
+services:
+  frigate:
+    image: {{ frigate_image }}
+    container_name: frigate
+    restart: unless-stopped
+    shm_size: "512m"
+    privileged: true
+    network_mode: host
+    devices:
+      - /dev/apex_0:/dev/apex_0
+      - /dev/dri:/dev/dri
+    volumes:
+      - {{ frigate_root }}/config:/config
+      - {{ frigate_root }}/db:/db
+      - {{ cameras_mount_point }}:{{ frigate_container_media_dir }}
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    environment:
+      - TZ={{ frigate_timezone }}
+      - LIBVA_DRIVER_NAME={{ libva_driver_name }}
+      - XDG_RUNTIME_DIR=/tmp

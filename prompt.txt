@@ -1,0 +1,9 @@
+OS: Ubuntu 20.04 LTS for max compatibility
+Hardware: Google coral PCIe accelerator
+
+Create an ansible playbook that 
+* installs the required software/drivers/configuration/etc to enable the coral PCIe adapter
+* configure a mount point to \\192.168.50.2\media\Cameras
+* Installs docker
+* Installs portainer
+* Installs frigate in portainer running privileged and with a mount that points to the Caemeras mount point above

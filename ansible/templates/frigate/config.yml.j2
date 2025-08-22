@@ -1,0 +1,90 @@
+mqtt:
+  host: 192.168.50.84
+  port: 1883
+  client_id: frigate
+  user: mqtt-user
+  password: <mqtt_password>
+
+record:
+  enabled: true
+  retain:
+    days: 7
+    mode: motion
+  alerts:
+    retain:
+      days: 14
+  detections:
+    retain:
+      days: 14
+ffmpeg:
+  # Use Frigate's VAAPI preset (works for Intel and AMD when /dev/dri is available).
+  # LIBVA_DRIVER_NAME is provided by docker-compose (auto-detected by Ansible).
+  hwaccel_args: preset-vaapi
+  input_args: preset-rtsp-restream
+
+detectors:
+  coral_pci:
+    type: edgetpu
+    device: pci
+
+logger:
+  default: warning
+  logs:
+    frigate.event: warning
+
+objects:
+  track:
+    - person
+    - car
+    - dog
+    - cat
+
+birdseye:
+  enabled: true
+  width: 1920
+  height: 1080
+  quality: 8
+  mode: continuous
+
+go2rtc:
+  webrtc:
+    candidates:
+      - 192.168.50.5:8555
+      - stun:8555
+  streams:
+    doorbell:
+      - ffmpeg:http://192.168.50.128/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+      - rtsp://reolink_ip/Preview_01_sub
+
+cameras:
+  doorbell:
+    ui:
+      order: 1
+    birdseye:
+      order: 1
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-copy
+      inputs:
+        - path: rtsp://127.0.0.1:8554/doorbell
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+            - record
+    detect:
+      width: 2560
+      height: 1920
+    objects:
+      filters:
+        car:
+          mask: []
+    motion: {}
+    zones: {}
+    review: {}
+
+database:
+  path: /db/frigate.db
+
+version: 0.16-0
+detect:
+  enabled: true

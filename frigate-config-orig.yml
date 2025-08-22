@@ -1,0 +1,231 @@
+mqtt:
+  host: 192.168.50.84
+  port: 1883
+  client_id: frigate
+  user: mqtt-user
+  password: 1f9007a7c5
+
+record:
+  enabled: true
+  retain:
+    days: 7
+    mode: active_objects
+  alerts:
+    retain:
+      days: 14
+  detections:
+    retain:
+      days: 14
+ffmpeg:
+  # Use Frigate's VAAPI preset (works for Intel and AMD when /dev/dri is available).
+  # LIBVA_DRIVER_NAME is provided by docker-compose (auto-detected by Ansible).
+  hwaccel_args: preset-vaapi
+  input_args: preset-rtsp-restream
+# ffmpeg:
+#   hwaccel_args: preset-vaapi
+#   input_args: -avoid_negative_ts make_zero -fflags +genpts+discardcorrupt -rtsp_transport
+#     tcp -stimeout 5000000 -an
+
+detectors:
+  coral_pci:
+    type: edgetpu
+    device: pci
+
+logger:
+  default: warning
+  logs:
+    frigate.event: warning
+
+objects:
+  track:
+    - person
+    - car
+    - dog
+    - cat
+
+birdseye:
+  enabled: true
+  width: 1920
+  height: 1080
+  quality: 8
+  mode: continuous
+
+go2rtc:
+  webrtc:
+    candidates:
+      - 192.168.50.5:8555
+      - stun:8555
+  streams:
+    driveway:
+    #  - ffmpeg:http://192.168.50.15/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.15/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:driveway#audio=opus
+    # doorbell:
+    # - "ffmpeg:http://192.168.50.10/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus"
+    doorbell:
+      - ffmpeg:http://192.168.50.128/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+      - rtsp://reolink_ip/Preview_01_sub
+      # - rtsp://admin:1f9007a7c5@192.168.50.10:554
+      # /cam/realmonitor?channel=1&subtype=0 # this is the main stream
+
+    your_reolink_doorbell_sub:
+    #  - ffmpeg:http://192.168.50.151/flv?port=1935&app=bcs&stream=channel0_ext.bcs&user=admin&password=1f9007a7c5
+    # doorbell:
+    #   - ffmpeg:rtsp://admin:1f9007a7c5@192.168.50.151
+    backyard-patio:
+    #  - rtsp://cameraAdmin1234:A1f9007a7c5@192.168.50.141/live0
+    #  - ffmpeg:front-porch-west#audio=opus
+    front-porch-west:
+    #  - ffmpeg:http://192.168.50.11/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.11/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:front-porch-west#audio=opus
+    # backyard-patio:
+    #   - ffmpeg:http://192.168.50.12/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.12/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:backyard-patio#audio=opus
+    backyard-north-west:
+    #  - ffmpeg:http://192.168.50.13/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.13/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:backyard-north-west#audio=opus
+    backyard-north-east:
+    #  - ffmpeg:http://192.168.50.13/flv?port=1935&app=bcs&stream=channel1_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.13/flv?port=1935&app=bcs&stream=channel1_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:backyard-north-east#audio=opus
+    backyard-door:
+    #  - ffmpeg:http://192.168.50.14/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.14/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:backyard-door#audio=opus
+    garage:
+      - ffmpeg:http://192.168.50.16/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5#video=copy#audio=copy#audio=opus
+    # - http://192.168.50.16/flv?port=1935&app=bcs&stream=channel0_main.bcs&user=admin&password=1f9007a7c5
+    # - ffmpeg:garage#audio=opus
+cameras:
+  # driveway:
+  #   ui:
+  #     order: 1
+  #   birdseye:
+  #     order: 1
+  #   ffmpeg:
+  #     output_args:
+  #       record: preset-record-generic-audio-copy
+  #     inputs:
+  #       - path: rtsp://127.0.0.1:8554/driveway
+  #         input_args: preset-rtsp-restream
+  #         roles:
+  #           - detect
+  #           - record
+  #   detect:
+  #     width: 2560
+  #     height: 1440
+  #   motion:
+  #     mask:
+  #       - 2048,73,2313,70,2319,0,2043,0
+  #       - 0,334,2340,274,2363,0,0,0
+  #   objects:
+  #     filters:
+  #       car:
+  #         mask: []
+  #   zones:
+  #     zone_0:
+  #       coordinates: 2560,1440,2560,426,2043,197,2069,51,566,43,864,629,0,780,0,1440
+  #     zone_1:
+  #       coordinates: 0,690,349,593,328,184,522,143,531,0,0,0
+  #   review:
+  #     alerts:
+  #       required_zones:
+  #         - zone_1
+  #         - zone_0
+  doorbell:
+    ui:
+      order: 1
+    birdseye:
+      order: 1
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-copy
+      inputs:
+        - path: rtsp://127.0.0.1:8554/doorbell
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+            - record
+    detect:
+      width: 2560
+      height: 1920
+    objects:
+      filters:
+        car:
+          mask: []
+    motion: {}
+    zones: {}
+    review: {}
+  # backyard-patio:
+  #   ui:
+  #     order: 2
+  #   birdseye:
+  #     order: 2
+  #   ffmpeg:
+  #     output_args:
+  #       record: preset-record-generic-audio-copy
+  #     inputs:
+  #       - path: rtsp://127.0.0.1:8554/backyard-patio
+  #         input_args: preset-rtsp-restream
+  #         roles:
+  #           - detect
+  #           - record
+  #   detect:
+  #     width: 2560
+  #     height: 1920
+
+  # backyard-door:
+  #   ui:
+  #     order: 8
+  #   birdseye:
+  #     order: 8
+  #   record:
+  #     enabled: true
+  #   snapshots:
+  #     enabled: true
+  #   ffmpeg:
+  #     output_args:
+  #       record: preset-record-generic-audio-copy
+  #     inputs:
+  #       - path: rtsp://127.0.0.1:8554/backyard-door
+  #         input_args: preset-rtsp-restream
+  #         roles:
+  #           - detect
+  #           - record
+  #   detect:
+  #     width: 2560
+  #     height: 1920
+  # garage:
+  #   ui:
+  #     order: 9
+  #   birdseye:
+  #     order: 9
+  #   ffmpeg:
+  #     output_args:
+  #       record: preset-record-generic-audio-copy
+  #     inputs:
+  #       - path: rtsp://127.0.0.1:8554/garage
+  #         input_args: preset-rtsp-restream
+  #         roles:
+  #           - detect
+  #           - record
+  #   detect:
+  #     width: 2560
+  #     height: 1920
+  #   motion:
+  #     mask:
+  #       - 2298,70,2302,0,2032,0,2032,70
+  #   objects:
+  #     track:
+  #       - car
+  #       - dog
+  #       - cat
+database:
+  path: /db/frigate.db
+
+version: 0.16-0
+detect:
+  enabled: true
